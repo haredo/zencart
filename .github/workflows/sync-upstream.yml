@@ -1,0 +1,83 @@
+# Keeps this fork in step with zencart/zencart without anyone logging in.
+#  1. Fast-forwards the fork's master from upstream master.
+#  2. Merges upstream master into each branch in PR_BRANCHES (your open pull
+#     request branches), so the PRs stay current. Upstream master is used,
+#     not the fork's, so this workflow file never ends up in a PR. A branch that conflicts is skipped
+#     and reported; it is never force-pushed.
+#
+# Pushes made with the built-in GITHUB_TOKEN do not start other workflows,
+# so upstream's test suites will not run here on every sync.
+#
+# GitHub will not let GITHUB_TOKEN change files in .github/workflows. If an
+# upstream commit touches those, the sync fails with a "workflows permission"
+# error. To cover that, add a repository secret SYNC_TOKEN (a personal access
+# token with repo + workflow scope); this workflow uses it when present.
+
+name: Sync fork with upstream
+
+on:
+  schedule:
+    - cron: '17 6 * * *'   # daily, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: zencart/zencart
+  BASE_BRANCH: master
+  # Space-separated list of branches to keep merged with master.
+  PR_BRANCHES: system-inspection-sort-pages
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync master from upstream
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+        run: |
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/merge-upstream" \
+            -f branch="${BASE_BRANCH}" --jq '.message'
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+
+      - name: Merge upstream master into PR branches
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "https://github.com/${UPSTREAM}.git"
+          git fetch origin
+          git fetch upstream "${BASE_BRANCH}"
+          failed=""
+          for b in ${PR_BRANCHES}; do
+            if ! git ls-remote --exit-code --heads origin "$b" >/dev/null; then
+              echo "::notice::Branch $b no longer exists; skipping."
+              continue
+            fi
+            git checkout -B "$b" "origin/$b"
+            if git merge-base --is-ancestor "upstream/${BASE_BRANCH}" HEAD; then
+              echo "$b is already up to date with ${BASE_BRANCH}."
+              continue
+            fi
+            if git merge --no-edit "upstream/${BASE_BRANCH}"; then
+              git push origin "$b"
+              echo "::notice::Merged ${BASE_BRANCH} into $b."
+            else
+              git merge --abort
+              echo "::warning::$b conflicts with ${BASE_BRANCH}; resolve it by hand."
+              failed="$failed $b"
+            fi
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::Could not update:$failed"
+            exit 1
+          fi
