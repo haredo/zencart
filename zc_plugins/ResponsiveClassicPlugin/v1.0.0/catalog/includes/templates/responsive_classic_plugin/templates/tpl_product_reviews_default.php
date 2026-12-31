@@ -49,6 +49,7 @@
 
 </div>
 
+<div id="productReviewsList">
 <?php
   if ($reviews_split->number_of_rows > 0) {
     if (in_array($tplSetting->PREV_NEXT_BAR_LOCATION, ['1', '3'], true)) {
@@ -56,7 +57,7 @@
 <div class="prod-list-wrap group">
 <div id="productReviewsDefaultListingTopNumber" class="navSplitPagesResult"><?php echo $reviews_split->display_count(TEXT_DISPLAY_NUMBER_OF_REVIEWS); ?></div>
 
-<div id="productReviewsDefaultListingTopLinks" class="navSplitPagesLinks"><?php echo TEXT_RESULT_PAGE . $reviews_split->display_links($max_display_page_links, zen_get_all_get_params(array('page', 'info', 'x', 'y', 'main_page')), $paginateAsUL); ?></div>
+<div id="productReviewsDefaultListingTopLinks" class="navSplitPagesLinks" data-reviews-pages><?php echo TEXT_RESULT_PAGE . $reviews_split->display_links($max_display_page_links, zen_get_all_get_params(array('page', 'info', 'x', 'y', 'main_page')), $paginateAsUL); ?></div>
 </div>
 <?php
     }
@@ -65,20 +66,16 @@
 
 <div class="reviews-wrapper group">
 
-<div class="buttonRow forward read-reviews-button"><?php echo '<a href="' . zen_href_link(FILENAME_PRODUCT_REVIEWS_INFO, 'products_id=' . (int)$_GET['products_id'] . '&reviews_id=' . $reviews['id']) . '">' . zen_image_button(BUTTON_IMAGE_READ_REVIEWS , BUTTON_READ_REVIEWS_ALT) . '</a>'; ?></div>
-
-<div class="reviews-right">
 <div class="rating"><?php echo zen_image(DIR_WS_TEMPLATE_IMAGES . 'stars_' . $reviews['reviewsRating'] . '.png', sprintf(TEXT_OF_5_STARS, $reviews['reviewsRating'])), sprintf(TEXT_OF_5_STARS, $reviews['reviewsRating']); ?></div>
 
 <div class="productReviewsDefaultProductMainContent content">
     <?php if (!empty($reviews['reviewsTitle'])) { ?>
         <h6><?php echo zen_output_string_protected(stripslashes($reviews['reviewsTitle'])); ?></h6>
     <?php } ?>
-    <?php echo zen_trunc_string(zen_output_string_protected(stripslashes($reviews['reviewsText'])), (int)$tplSetting->MAX_PREVIEW); ?>
+    <?php echo nl2br(zen_output_string_protected(stripslashes($reviews['reviewsText'])), false); ?>
 </div>
 
 <div class="productReviewsDefaultReviewer"><?php echo sprintf(TEXT_REVIEW_DATE_ADDED, zen_date_short($reviews['dateAdded'])); ?>&nbsp;<?php echo sprintf(TEXT_REVIEW_BY, zen_output_string_protected($reviews['customersName'])); ?></div>
-</div>
 </div>
 <?php
     }
@@ -99,7 +96,7 @@
 
 <div class="prod-list-wrap group prod-list-bottom">
 <div id="productReviewsDefaultListingBottomNumber" class="navSplitPagesResult"><?php echo $reviews_split->display_count(TEXT_DISPLAY_NUMBER_OF_REVIEWS); ?></div>
-<div id="productReviewsDefaultListingBottomLinks" class="navSplitPagesLinks"><?php echo TEXT_RESULT_PAGE . $reviews_split->display_links($max_display_page_links, zen_get_all_get_params(array('page', 'info', 'x', 'y', 'main_page')), $paginateAsUL); ?></div>
+<div id="productReviewsDefaultListingBottomLinks" class="navSplitPagesLinks" data-reviews-pages><?php echo TEXT_RESULT_PAGE . $reviews_split->display_links($max_display_page_links, zen_get_all_get_params(array('page', 'info', 'x', 'y', 'main_page')), $paginateAsUL); ?></div>
 </div>
 <?php
   }
@@ -107,4 +104,6 @@
 
 
   <div class="buttonRow forward"><?php echo '<a href="' . zen_href_link(FILENAME_PRODUCT_REVIEWS_WRITE, zen_get_all_get_params(array('reviews_id'))) . '">' . zen_image_button(BUTTON_IMAGE_WRITE_REVIEW, BUTTON_WRITE_REVIEW_ALT) . '</a>'; ?></div>
+<br class="clearBoth">
+</div>
 </div>

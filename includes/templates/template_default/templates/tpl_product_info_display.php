@@ -245,6 +245,10 @@ if ($flag_show_product_info_reviews == 1) {
         <?= ($flag_show_product_info_reviews_count == 1 ? TEXT_CURRENT_REVIEWS . ' ' . $reviews->fields['count'] : '') ?>
     </p>
 <?php
+        /**
+         * load the reviews on this page when the reviews button is clicked
+         */
+        require $template->get_template_dir('/tpl_modules_product_reviews_inline.php', DIR_WS_TEMPLATE, $current_page_base, 'templates') . '/tpl_modules_product_reviews_inline.php';
     } else {
 ?>
     <div id="productReviewLink" class="buttonRow back">
